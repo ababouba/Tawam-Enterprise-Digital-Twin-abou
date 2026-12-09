@@ -1,0 +1,8 @@
+reading_id,kind,taken_at,received_at,asset_type,asset_id,operator,vibration,note
+RD-0001,maintenance.machine.reading,2026-03-01T06:00:00+00:00,2026-03-01T06:02:00+00:00,machine,M-03,user-04,4.10,normal shift
+RD-0002,maintenance.machine.reading,2026-03-01T14:00:00+00:00,2026-03-01T14:03:00+00:00,machine,M-03,user-11,4.35,after bearing change
+RD-0003,maintenance.machine.reading,2026-03-02T06:00:00+00:00,2026-03-02T06:01:00+00:00,machine,M-03,user-04,4.62,trending up
+RD-0004,maintenance.machine.raeding,2026-03-02T14:00:00+00:00,2026-03-02T14:02:00+00:00,machine,M-03,user-11,4.71,typo in the kind column
+RD-0005,maintenance.machine.reading,03/04/2026,2026-03-03T06:02:00+00:00,machine,M-03,user-04,4.80,ambiguous date
+RD-0006,maintenance.machine.reading,2026-03-03T06:00:00+00:00,2026-03-03T06:01:00+00:00,machine,,user-04,4.90,no machine id
+RD-0007,maintenance.machine.reading,2026-03-04T06:00:00+00:00,2026-03-04T06:01:00+00:00,machine,M-03,user-04,4.95

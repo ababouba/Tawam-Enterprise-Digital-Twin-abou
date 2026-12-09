@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tawam"
+version = "0.1.0a0"
+description = "Enterprise digital twin of a small manufacturer with governed BDI agents"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "The Tawam Authors" }]
+keywords = ["digital-twin", "bdi", "agents", "manufacturing", "simulation", "governance"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3.12",
+  "Intended Audience :: Manufacturing",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "langgraph>=1.2.25,<2",
+  "pydantic>=2.10,<3",
+  "PyYAML>=6,<7",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "simpy>=4.1,<5",
+  "orjson>=3.10,<4",
+]
+
+[project.optional-dependencies]
+postgres = ["pg8000>=1.31,<2"]
+dev = [
+  "pytest>=8,<9",
+  "pytest-asyncio>=0.24",
+  "httpx>=0.27,<1",
+  "hypothesis>=6,<7",
+  "ruff>=0.6,<1",
+  "packaging>=24,<27",
+]
+
+[project.scripts]
+tawam = "tawam.cli:main"
+tawam-serve = "tawam.api.serve:main"
+tawam-seed = "tawam.api.seedcli:main"
+tawam-init = "tawam.api.seedcli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tawam = ["catalog.yaml", "py.typed"]
+
+[tool.setuptools.data-files]
+"share/tawam/web" = ["web/index.html"]
+"share/tawam/web/assets" = ["web/assets/*.js", "web/assets/*.css"]
+"share/tawam/web/assets/views" = ["web/assets/views/*.js"]
+"share/tawam/migrations/sqlite" = ["migrations/sqlite/*.sql"]
+"share/tawam/migrations/postgres" = ["migrations/postgres/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "integration: needs a real database or an external engine",
+  "postgres: needs a real PostgreSQL server (set TAWAM_TEST_POSTGRES)",
+]
+filterwarnings = ["error::DeprecationWarning:tawam.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF", "ASYNC", "S"]
+# RUF001: the UI strings and the catalogue deliberately contain Arabic and Chinese text,
+# including full-width punctuation that is correct in those languages.
+ignore = ["S101", "B008", "RUF012", "RUF001"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S104", "S105", "S106", "S311", "B017", "S108", "C416", "C408", "S608", "B007"]
+"src/tawam/sim/*" = ["S311"]
+# S608: every SQL string in the store is a module-level constant with bound parameters; the
+# f-strings that appear are column lists chosen from a closed set, never user input.
+"src/tawam/store/*" = ["S608"]
+# RUF001: the catalogue and the i18n tables intentionally contain Arabic and Chinese text.
+"src/tawam/api/*" = ["S104"]
+# Local harnesses that talk to a twin the operator started: the URL is 127.0.0.1 or a host
+# named on the command line, never anything read from data.
+"scripts/*" = ["S310"]
+"tests/browser/*" = ["S310"]
+[tool.ruff.lint.isort]
+known-first-party = ["tawam"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

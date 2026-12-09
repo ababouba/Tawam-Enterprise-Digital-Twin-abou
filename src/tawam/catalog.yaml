@@ -1,0 +1,900 @@
+# catalog.yaml - NORMATIVE and machine-readable: offices, KPIs, beliefs, goals, plans, permissions.
+# Code loads it; the UI gets names (en/ar/zh) from it; tests check it.
+# EVERY numeric threshold, TTL and amount is an ILLUSTRATIVE placeholder the domain owner must set.
+# Condition = [belief, operator, value] on ONE subject of the goal's `scope`.
+# origin: user = requested by the owner | proposed = added by the architect (remove if unwanted).
+# wave: order in which depth is built (every office exists from day one).
+# effective autonomy = min(action.max_level, agent.certified_level, policy.tenant_ceiling)
+version: '0.1'
+languages: [en, ar, zh]
+policy:
+  autonomy_levels: {A0: observe, A1: recommend, A2: prepare_draft, A3: execute_after_approval, A4: execute_alone_reversible_only}
+  roles:
+    general_manager: {en: General manager, ar: المدير العام, zh: 总经理}
+    finance_manager: {en: Finance manager, ar: المدير المالي, zh: 财务经理}
+    sales_manager: {en: Sales manager, ar: مسؤول المبيعات, zh: 销售经理}
+    purchasing_manager: {en: Purchasing manager, ar: مسؤول الشراء, zh: 采购经理}
+    production_manager: {en: Production manager, ar: مسؤول الإنتاج, zh: 生产经理}
+    twin_office_manager: {en: Twin office manager, ar: مسؤول الموارد الذكية, zh: 智能资源经理}
+  tenant_ceiling: A3
+  default: {max_level: A1}
+  actions:
+    alert.raise: {max_level: A4, reversible: true}
+    recommendation.create: {max_level: A4, reversible: true}
+    simulation.run: {max_level: A4, reversible: true}
+    quality.nonconformity.draft: {max_level: A2, reversible: true}
+    finance.reminder.send: {max_level: A3, reversible: false, approver: finance_manager}
+    sales.customer.message: {max_level: A3, reversible: false, approver: sales_manager}
+    purchasing.supplier.message: {max_level: A3, reversible: false, approver: purchasing_manager}
+    purchasing.requisition.create: {max_level: A3, reversible: true, approver: purchasing_manager, escalate_over: 5000, escalate_to: finance_manager}
+    maintenance.window.request: {max_level: A3, reversible: true, approver: production_manager}
+    planning.schedule.change: {max_level: A3, reversible: true, approver: production_manager}
+    ir.agent.suspend: {max_level: A3, reversible: true, approver: twin_office_manager}
+  forbidden: [finance.payment.release, legal.contract.sign, hr.employee.hire, hr.employee.terminate, hr.salary.change, hr.disciplinary.apply,
+    hse.interlock.override, governance.policy.change, governance.audit.delete, it.access.grant]
+spares:
+  machines: {M-01: RM-BEARING, M-02: RM-BEARING, M-03: RM-BEARING, M-04: RM-BEARING,
+             M-05: RM-BEARING, M-06: RM-BEARING, M-07: RM-BEARING, M-08: RM-BEARING,
+             M-09: RM-BEARING, M-10: RM-BEARING, M-11: RM-BEARING, M-12: RM-BEARING,
+             M-13: RM-BEARING, M-14: RM-BEARING, M-15: RM-BEARING, M-16: RM-BEARING,
+             M-17: RM-BEARING, M-18: RM-BEARING}
+departments:
+- id: executive
+  zone: leadership
+  wave: 1
+  origin: user
+  data_class: confidential
+  name: {en: General Management (CEO), ar: الإدارة العامة, zh: 总经理办公室}
+  mission: {en: One view of the company; surface conflicts and trade-offs to a human decision maker., ar: رؤية موحدة للمؤسسة وعرض التعارضات والمفاضلات
+      على صاحب القرار., zh: 统一掌握企业全局，将冲突与取舍提交给决策者。}
+  units:
+  - {en: CEO office, ar: مكتب المدير العام, zh: 总经理室}
+  - {en: Executive committee, ar: لجنة الإدارة, zh: 管理委员会}
+  - {en: Internal communication, ar: الاتصال الداخلي, zh: 内部沟通}
+  objects: [decision, escalation]
+  emits: [executive.decision.made]
+  consumes: [governance.conflict.detected, finance.cash.forecasted]
+  kpis:
+  - id: open_escalations
+    name: {en: Open escalations, ar: تصعيدات مفتوحة, zh: 待处理升级事项}
+    formula: count(escalation where status=open)
+    better: down
+  beliefs:
+  - {scope: conflict, name: age_hours, type: number, ttl_seconds: 3600}
+  - {scope: conflict, name: resolved, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: executive.resolve_conflicts
+    name: {en: Put every conflict in front of a decision maker, ar: عرض كل تعارض على صاحب القرار, zh: 每个冲突都提交决策者}
+    scope: conflict
+    kind: achieve
+    priority: 95
+    when:
+    - [age_hours, '>', 4]
+    - [resolved, ==, false]
+    satisfied_when:
+    - [resolved, ==, true]
+  plans:
+  - id: executive.brief_tradeoff
+    goal: executive.resolve_conflicts
+    preference: 0
+    context: []
+    steps:
+    - action: recommendation.create
+      params: {kind: tradeoff_brief}
+- id: strategy
+  zone: leadership
+  wave: 3
+  origin: user
+  data_class: confidential
+  name: {en: Strategy, ar: الاستراتيجية, zh: 战略部}
+  mission: {en: Link yearly objectives to operating indicators and test long-range scenarios., ar: ربط الأهداف السنوية بمؤشرات التشغيل واختبار
+      السيناريوهات البعيدة., zh: 将年度目标与运营指标挂钩，并检验长期情景。}
+  units:
+  - {en: Strategic objectives, ar: الأهداف الاستراتيجية, zh: 战略目标}
+  - {en: Market intelligence, ar: ذكاء السوق, zh: 市场情报}
+  - {en: Investment studies, ar: دراسات الاستثمار, zh: 投资研究}
+  - {en: Performance review, ar: مراجعة الأداء, zh: 绩效评审}
+  objects: [objective, key_result, scenario_study]
+  emits: [strategy.objective.updated]
+  consumes: [finance.cash.forecasted]
+  kpis:
+  - id: objectives_on_track
+    name: {en: Objectives on track, ar: أهداف على المسار, zh: 按计划推进的目标}
+    formula: on_track_key_results / key_results
+    better: up
+  beliefs:
+  - {scope: key_result, name: progress_ratio, type: number, ttl_seconds: 3600}
+  goals:
+  - id: strategy.review_off_track
+    name: {en: Review off-track objectives, ar: مراجعة الأهداف المتعثرة, zh: 复盘偏离目标}
+    scope: key_result
+    kind: maintain
+    priority: 50
+    when:
+    - [progress_ratio, <, 0.7]
+    satisfied_when:
+    - [progress_ratio, '>=', 0.9]
+  plans:
+  - id: strategy.prepare_review
+    goal: strategy.review_off_track
+    preference: 0
+    context: []
+    steps:
+    - action: recommendation.create
+      params: {kind: strategy_review}
+- id: governance
+  zone: leadership
+  wave: 1
+  origin: user
+  data_class: confidential
+  name: {en: Governance, ar: الحوكمة, zh: 公司治理}
+  mission: {en: 'Policies, authority, segregation of duties, audit and conflict detection.', ar: السياسات والصلاحيات وفصل المهام والتدقيق وكشف
+      التعارض., zh: 管理制度、权限、职责分离、审计与冲突识别。}
+  units:
+  - {en: Policies and authority, ar: السياسات والصلاحيات, zh: 制度与权限}
+  - {en: Segregation of duties, ar: فصل المهام, zh: 职责分离}
+  - {en: Internal audit, ar: التدقيق الداخلي, zh: 内部审计}
+  - {en: Risk management, ar: إدارة المخاطر, zh: 风险管理}
+  objects: [policy, approval, audit_record, conflict]
+  emits: [governance.conflict.detected, governance.conflict.resolved, governance.audit.finding]
+  consumes: [executive.decision.made]
+  kpis:
+  - id: approval_age_hours
+    name: {en: Pending approval age (h), ar: عمر الموافقات المعلقة, zh: 待审批时长（小时）}
+    formula: median(now - requested_at) over pending approvals
+    better: down
+  beliefs:
+  - {scope: approval, name: age_hours, type: number, ttl_seconds: 3600}
+  - {scope: approval, name: decided, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: governance.no_stale_approvals
+    name: {en: No approval left waiting, ar: لا موافقة معلقة طويلا, zh: 审批不长期搁置}
+    scope: approval
+    kind: achieve
+    priority: 65
+    when:
+    - [age_hours, '>', 24]
+    - [decided, ==, false]
+    satisfied_when:
+    - [decided, ==, true]
+  plans:
+  - id: governance.escalate_approval
+    goal: governance.no_stale_approvals
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: approval_overdue}
+- id: intelligent_resources
+  zone: leadership
+  wave: 1
+  origin: user
+  data_class: confidential
+  name: {en: Intelligent Resources (Twin Office), ar: الموارد الذكية (مكتب التوأم), zh: 智能资源部（数字孪生办公室）}
+  mission: {en: 'Manage agents and models like staff: register, trial, certify, monitor, suspend.', ar: 'إدارة الوكلاء والنماذج كالموظفين: تسجيل
+      وتجربة واعتماد ومراقبة وإيقاف.', zh: 像管理员工一样管理智能体与模型：登记、试用、认证、监控、停用。}
+  units:
+  - {en: Agent registry, ar: سجل الوكلاء, zh: 智能体登记}
+  - {en: Model validation, ar: التحقق من النماذج, zh: 模型验证}
+  - {en: Data stewardship, ar: رعاية البيانات, zh: 数据治理}
+  - {en: AI operations, ar: تشغيل الذكاء الاصطناعي, zh: AI运营}
+  - {en: Twin incidents, ar: حوادث التوأم, zh: 孪生事件处理}
+  objects: [agent_definition, agent_instance, model, evaluation, incident]
+  emits: [ir.agent.certified, ir.agent.suspended, ir.model.drift_detected]
+  consumes: [governance.audit.finding]
+  kpis:
+  - id: proposal_acceptance
+    name: {en: Proposal acceptance rate, ar: نسبة قبول المقترحات, zh: 建议采纳率}
+    formula: approved_proposals / decided_proposals
+    better: up
+  - id: cost_per_accepted
+    name: {en: Cost per accepted proposal, ar: كلفة المقترح المقبول, zh: 单条采纳建议成本}
+    formula: llm_cost / approved_proposals
+    better: down
+  beliefs:
+  - {scope: agent, name: rejection_rate, type: number, ttl_seconds: 3600}
+  - {scope: agent, name: decided_count, type: number, ttl_seconds: 3600}
+  - {scope: agent, name: suspended, type: bool, ttl_seconds: 3600}
+  - {scope: model, name: validation_error_ratio, type: number, ttl_seconds: 3600}
+  goals:
+  - id: ir.stop_bad_agent
+    name: {en: Suspend a degrading agent, ar: تعليق الوكيل المتدهور, zh: 停用表现恶化的智能体}
+    scope: agent
+    kind: maintain
+    priority: 100
+    when:
+    - [rejection_rate, '>', 0.5]
+    - [decided_count, '>=', 20]
+    satisfied_when:
+    - [suspended, ==, true]
+  - id: ir.watch_drift
+    name: {en: Detect model drift, ar: كشف انحراف النموذج, zh: 识别模型漂移}
+    scope: model
+    kind: maintain
+    priority: 85
+    when:
+    - [validation_error_ratio, '>', 1.0]
+    satisfied_when:
+    - [validation_error_ratio, <=, 1.0]
+  plans:
+  - id: ir.request_suspension
+    goal: ir.stop_bad_agent
+    preference: 0
+    context: []
+    steps:
+    - action: ir.agent.suspend
+      params: {}
+  - id: ir.flag_recalibration
+    goal: ir.watch_drift
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: model_drift}
+- id: commercial
+  zone: chain
+  wave: 1
+  origin: user
+  data_class: confidential
+  name: {en: 'Marketing, Sales and Customers', ar: التسويق والبيع وإدارة العملاء, zh: 营销与客户管理部}
+  mission: {en: 'Realistic demand, delivery promises that can be kept, and followed-up customers.', ar: طلب واقعي ووعود تسليم قابلة للوفاء ومتابعة
+      للعملاء., zh: 需求预测务实、交付承诺可兑现、客户跟进到位。}
+  units:
+  - {en: Marketing, ar: التسويق, zh: 市场营销}
+  - {en: Sales, ar: البيع, zh: 销售}
+  - {en: CRM, ar: إدارة العلاقة بالعملاء, zh: 客户关系管理}
+  - {en: Customer service and complaints, ar: خدمة العملاء والشكاوى, zh: 客户服务与投诉}
+  - {en: After-sales, ar: خدمة ما بعد البيع, zh: 售后服务}
+  objects: [lead, quotation, sales_order, customer, campaign]
+  emits: [sales.order.confirmed, sales.quote.sent, sales.complaint.received]
+  consumes: [planning.schedule.published, transport.shipment.delivered]
+  kpis:
+  - id: quote_conversion
+    name: {en: Quote conversion, ar: نسبة تحول العروض, zh: 报价转化率}
+    formula: orders_from_quotes / quotes
+    better: up
+  beliefs:
+  - {scope: sales_order, name: late_probability, type: number, ttl_seconds: 3600}
+  - {scope: sales_order, name: customer_informed, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: commercial.warn_late_customer
+    name: {en: Tell the customer before a delay, ar: إبلاغ العميل قبل التأخر, zh: 延误前告知客户}
+    scope: sales_order
+    kind: achieve
+    priority: 72
+    when:
+    - [late_probability, '>', 0.5]
+    - [customer_informed, ==, false]
+    satisfied_when:
+    - [customer_informed, ==, true]
+  plans:
+  - id: commercial.draft_notice
+    goal: commercial.warn_late_customer
+    preference: 0
+    context: []
+    steps:
+    - action: sales.customer.message
+      params: {kind: delay_notice}
+- id: planning
+  zone: chain
+  wave: 1
+  origin: proposed
+  data_class: normal
+  name: {en: Production Planning and Engineering Data, ar: تخطيط الإنتاج وبيانات الهندسة, zh: 生产计划与工程数据部}
+  mission: {en: 'The bridge between sales, workshop and stock: schedules that can be executed.', ar: الجسر بين المبيعات والورشة والمخزون بجداول
+      قابلة للتنفيذ., zh: 连接销售、车间与库存，制定可执行的排程。}
+  units:
+  - {en: Demand planning, ar: تخطيط الطلب, zh: 需求计划}
+  - {en: Master production schedule, ar: الجدول الرئيسي للإنتاج, zh: 主生产计划}
+  - {en: Material requirements (MRP), ar: احتياجات المواد, zh: 物料需求计划}
+  - {en: Bills of material and routings, ar: قوائم المواد ومسارات التصنيع, zh: 物料清单与工艺路线}
+  objects: [production_plan, schedule]
+  emits: [planning.schedule.published]
+  consumes: [sales.order.confirmed, maintenance.window.approved, warehouse.stock.moved]
+  kpis:
+  - id: schedule_adherence
+    name: {en: Schedule adherence, ar: الالتزام بالجدول, zh: 计划达成率}
+    formula: orders_started_on_plan / orders_planned
+    better: up
+  beliefs:
+  - {scope: sales_order, name: late_probability, type: number, ttl_seconds: 3600}
+  goals:
+  - id: planning.protect_due_dates
+    name: {en: Protect delivery dates, ar: حماية مواعيد التسليم, zh: 保障交付日期}
+    scope: sales_order
+    kind: maintain
+    priority: 80
+    when:
+    - [late_probability, '>', 0.3]
+    satisfied_when:
+    - [late_probability, <=, 0.1]
+  plans:
+  - id: planning.propose_resequence
+    goal: planning.protect_due_dates
+    preference: 0
+    context: []
+    steps:
+    - action: planning.schedule.change
+      params: {mode: resequence}
+- id: purchasing
+  zone: chain
+  wave: 1
+  origin: user
+  data_class: confidential
+  name: {en: Purchasing, ar: الشراء, zh: 采购部}
+  mission: {en: Supply on time and watch supplier risk., ar: توريد في الوقت المناسب ومتابعة مخاطر الموردين., zh: 按时供货并监控供应商风险。}
+  units:
+  - {en: Supplier management, ar: إدارة الموردين, zh: 供应商管理}
+  - {en: Sourcing and quotations, ar: الاستشارات وعروض الأسعار, zh: 寻源与询价}
+  - {en: Purchase orders, ar: أوامر الشراء, zh: 采购订单}
+  - {en: Import and customs, ar: الاستيراد والجمارك, zh: 进口与报关}
+  objects: [requisition, purchase_order, supplier]
+  emits: [purchasing.order.sent, purchasing.order.delayed, purchasing.order.received,
+    purchasing.supplier.approved, purchasing.supplier.message]
+  consumes: [warehouse.stock.below_reorder]
+  kpis:
+  - id: supplier_otd
+    name: {en: Supplier on-time delivery, ar: التزام الموردين بالمواعيد, zh: 供应商准时交付率}
+    formula: on_time_receipts / receipts
+    better: up
+  beliefs:
+  - {scope: purchase_order, name: days_late, type: number, ttl_seconds: 3600}
+  - {scope: purchase_order, name: received, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: purchasing.chase_late_po
+    name: {en: Chase late purchase orders, ar: متابعة أوامر الشراء المتأخرة, zh: 催办逾期采购订单}
+    scope: purchase_order
+    kind: achieve
+    priority: 65
+    when:
+    - [days_late, '>', 2]
+    - [received, ==, false]
+    satisfied_when:
+    - [received, ==, true]
+  plans:
+  - id: purchasing.draft_chaser
+    goal: purchasing.chase_late_po
+    preference: 0
+    context: []
+    steps:
+    - action: purchasing.supplier.message
+      params: {kind: chaser}
+- id: warehouse
+  zone: chain
+  wave: 1
+  origin: user
+  data_class: normal
+  name: {en: Warehouse, ar: المستودع, zh: 仓储部}
+  mission: {en: Accurate stock that prevents stoppages without freezing cash., ar: مخزون دقيق يمنع التوقف دون تجميد السيولة., zh: 库存准确，避免停产且不积压资金。}
+  units:
+  - {en: Receiving, ar: الاستلام, zh: 收货}
+  - {en: Storage, ar: التخزين, zh: 储存}
+  - {en: Picking and issuing, ar: التحضير والصرف, zh: 拣货与发料}
+  - {en: Stock counting, ar: الجرد, zh: 盘点}
+  - {en: Dispatch staging, ar: تجهيز الشحن, zh: 发运备货}
+  objects: [item, stock_location, movement]
+  emits: [warehouse.stock.moved, warehouse.stock.below_reorder]
+  consumes: [purchasing.order.sent, manufacturing.operation.completed]
+  kpis:
+  - id: stockout_count
+    name: {en: Stock-outs, ar: حالات نفاد المخزون, zh: 缺货次数}
+    formula: count(item where on_hand=0 and demand>0)
+    better: down
+  - id: inventory_days
+    name: {en: Inventory days, ar: أيام المخزون, zh: 库存天数}
+    formula: inventory_value / avg_daily_consumption_value
+    better: down
+  beliefs:
+  - {scope: item, name: days_of_cover, type: number, ttl_seconds: 3600}
+  - {scope: item, name: open_po_qty, type: number, ttl_seconds: 3600}
+  goals:
+  - id: warehouse.avoid_stockout
+    name: {en: Prevent material stock-out, ar: منع نفاد المواد, zh: 防止物料断供}
+    scope: item
+    kind: maintain
+    priority: 75
+    when:
+    - [days_of_cover, <, 7]
+    satisfied_when:
+    - [days_of_cover, '>=', 14]
+  plans:
+  - id: warehouse.raise_requisition
+    goal: warehouse.avoid_stockout
+    preference: 0
+    context:
+    - [open_po_qty, ==, 0]
+    steps:
+    - action: purchasing.requisition.create
+      params: {reason: reorder}
+- id: manufacturing
+  zone: chain
+  wave: 1
+  origin: user
+  data_class: normal
+  name: {en: Manufacturing Workshop, ar: ورشة التصنيع, zh: 制造车间}
+  mission: {en: 'Live view of work centres, work in progress and bottlenecks.', ar: رؤية حية لمراكز العمل والعمل الجاري والاختناقات., zh: 实时掌握工作中心、在制品与瓶颈。}
+  units:
+  - {en: Work centres and lines, ar: مراكز العمل والخطوط, zh: 工作中心与产线}
+  - {en: Shift supervision, ar: الإشراف على الورديات, zh: 班组管理}
+  - {en: Tooling, ar: العدد والأدوات, zh: 工装模具}
+  - {en: Work-in-progress control, ar: مراقبة العمل الجاري, zh: 在制品控制}
+  objects: [work_order, work_center, operation]
+  emits: [manufacturing.operation.started, manufacturing.operation.completed, manufacturing.scrap.recorded,
+    manufacturing.work_order.created]
+  consumes: [planning.schedule.published]
+  kpis:
+  - id: wip
+    name: {en: Work in progress, ar: العمل الجاري, zh: 在制品数量}
+    formula: count(work_order where status=in_progress)
+    better: down
+  - id: oee
+    name: {en: Overall equipment effectiveness, ar: الفعالية الكلية للمعدات, zh: 设备综合效率}
+    formula: availability * performance * quality
+    better: up
+  beliefs:
+  - {scope: work_center, name: utilization, type: number, ttl_seconds: 300}
+  - {scope: work_center, name: queue_hours, type: number, ttl_seconds: 300}
+  goals:
+  - id: manufacturing.relieve_bottleneck
+    name: {en: Relieve the bottleneck, ar: تخفيف الاختناق, zh: 缓解瓶颈}
+    scope: work_center
+    kind: maintain
+    priority: 70
+    when:
+    - [utilization, '>', 0.9]
+    - [queue_hours, '>', 16]
+    satisfied_when:
+    - [queue_hours, <=, 8]
+  plans:
+  - id: manufacturing.simulate_extra_shift
+    goal: manufacturing.relieve_bottleneck
+    preference: 0
+    context: []
+    steps:
+    - action: simulation.run
+      params: {scenario: extra_shift}
+    - action: recommendation.create
+      params: {kind: capacity}
+- id: quality
+  zone: chain
+  wave: 2
+  origin: proposed
+  data_class: normal
+  name: {en: Quality, ar: الجودة, zh: 质量部}
+  mission: {en: 'Detect quality drift early and trace it to machine, material and supplier.', ar: كشف انحراف الجودة مبكرا وتتبعه إلى الآلة والمادة
+      والمورد., zh: 及早发现质量偏差，并追溯至设备、物料和供应商。}
+  units:
+  - {en: Incoming inspection, ar: فحص الاستلام, zh: 来料检验}
+  - {en: In-process control, ar: الرقابة أثناء الإنتاج, zh: 过程控制}
+  - {en: Final inspection, ar: الفحص النهائي, zh: 成品检验}
+  - {en: Non-conformity and CAPA, ar: عدم المطابقة والإجراءات التصحيحية, zh: 不合格与纠正预防}
+  objects: [inspection, nonconformity, corrective_action]
+  emits: [quality.inspection.recorded, quality.nonconformity.opened]
+  consumes: [manufacturing.scrap.recorded]
+  kpis:
+  - id: first_pass_yield
+    name: {en: First-pass yield, ar: الجودة من أول مرة, zh: 一次合格率}
+    formula: units_passed_first_time / units_inspected
+    better: up
+  beliefs:
+  - {scope: work_center, name: defect_rate, type: number, ttl_seconds: 3600}
+  goals:
+  - id: quality.contain_defects
+    name: {en: Contain a rise in defects, ar: احتواء ارتفاع العيوب, zh: 遏制缺陷上升}
+    scope: work_center
+    kind: maintain
+    priority: 82
+    when:
+    - [defect_rate, '>', 0.05]
+    satisfied_when:
+    - [defect_rate, <=, 0.02]
+  plans:
+  - id: quality.open_investigation
+    goal: quality.contain_defects
+    preference: 0
+    context: []
+    steps:
+    - action: quality.nonconformity.draft
+      params: {}
+- id: transport
+  zone: chain
+  wave: 2
+  origin: user
+  data_class: normal
+  name: {en: Transport and Logistics, ar: النقل, zh: 运输物流部}
+  mission: {en: On-time delivery and better use of vehicles., ar: تسليم في الموعد واستغلال أفضل للمركبات., zh: 准时交付并提高车辆利用率。}
+  units:
+  - {en: Fleet, ar: الأسطول, zh: 车队}
+  - {en: Route planning, ar: تخطيط المسارات, zh: 路线规划}
+  - {en: Shipping and delivery, ar: الشحن والتسليم, zh: 发货与配送}
+  - {en: External carriers, ar: الناقلون الخارجيون, zh: 外部承运商}
+  objects: [shipment, vehicle, route]
+  emits: [transport.shipment.dispatched, transport.shipment.delivered]
+  consumes: [warehouse.stock.moved, sales.order.confirmed]
+  kpis:
+  - id: otif
+    name: {en: On time in full, ar: تسليم كامل في الموعد, zh: 准时足量交付率}
+    formula: otif_shipments / shipments
+    better: up
+  beliefs:
+  - {scope: shipment, name: hours_to_deadline, type: number, ttl_seconds: 3600}
+  - {scope: shipment, name: dispatched, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: transport.protect_delivery
+    name: {en: Protect the shipment deadline, ar: حماية موعد الشحنة, zh: 保障发运期限}
+    scope: shipment
+    kind: maintain
+    priority: 70
+    when:
+    - [hours_to_deadline, <, 24]
+    - [dispatched, ==, false]
+    satisfied_when:
+    - [dispatched, ==, true]
+  plans:
+  - id: transport.alert_dispatch
+    goal: transport.protect_delivery
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: dispatch_risk}
+- id: finance
+  zone: chain
+  wave: 1
+  origin: user
+  data_class: restricted
+  name: {en: Accounting and Finance, ar: المحاسبة والمالية, zh: 财务部}
+  mission: {en: Protect cash and show the financial effect of every operating scenario., ar: حماية السيولة وإظهار الأثر المالي لكل سيناريو تشغيلي.,
+    zh: 保障现金流，呈现每种运营情景的财务影响。}
+  units:
+  - {en: General accounting, ar: المحاسبة العامة, zh: 总账会计}
+  - {en: Cost accounting, ar: محاسبة التكاليف, zh: 成本会计}
+  - {en: Treasury and cash, ar: الخزينة والسيولة, zh: 资金管理}
+  - {en: Tax, ar: الجباية, zh: 税务}
+  - {en: Budgeting and control, ar: الميزانية ومراقبة التسيير, zh: 预算与控制}
+  objects: [invoice, payment, cash_account, budget]
+  emits: [finance.invoice.issued, finance.payment.received, finance.cash.forecasted]
+  consumes: [sales.order.confirmed, purchasing.order.sent, transport.shipment.delivered]
+  kpis:
+  - id: dso_days
+    name: {en: Days sales outstanding, ar: متوسط أيام التحصيل, zh: 应收账款周转天数}
+    formula: receivables / credit_sales_in_period * days_in_period
+    better: down
+  - id: cash_runway_days
+    name: {en: Cash coverage (days), ar: أيام تغطية السيولة, zh: 现金可支撑天数}
+    formula: available_cash / avg_daily_net_outflow
+    better: up
+  beliefs:
+  - {scope: company, name: cash_runway_days, type: number, ttl_seconds: 3600}
+  - {scope: invoice, name: days_overdue, type: number, ttl_seconds: 3600}
+  - {scope: invoice, name: paid, type: bool, ttl_seconds: 3600}
+  - {scope: invoice, name: disputed, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: finance.protect_cash
+    name: {en: Keep cash coverage above the limit, ar: إبقاء تغطية السيولة فوق الحد, zh: 保持现金覆盖天数高于下限}
+    scope: company
+    kind: maintain
+    priority: 90
+    when:
+    - [cash_runway_days, <, 45]
+    satisfied_when:
+    - [cash_runway_days, '>=', 60]
+  - id: finance.collect_overdue
+    name: {en: Follow up overdue invoices, ar: متابعة الفواتير المتأخرة, zh: 跟进逾期发票}
+    scope: invoice
+    kind: achieve
+    priority: 60
+    when:
+    - [days_overdue, '>', 15]
+    - [paid, ==, false]
+    satisfied_when:
+    - [paid, ==, true]
+  plans:
+  - id: finance.flag_cash_risk
+    goal: finance.protect_cash
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: cash}
+    # Raising the alert is not the same as writing to the ledger: F-603's acceptance is that a
+    # purchase visibly moves projected cash, and the reminder is the reversible, human-approved
+    # step that keeps the runway from falling further.
+    - action: finance.reminder.send
+      params: {topic: cash_runway}
+  - id: finance.draft_reminder
+    goal: finance.collect_overdue
+    preference: 0
+    context:
+    - [disputed, ==, false]
+    steps:
+    - action: finance.reminder.send
+      params: {}
+- id: maintenance
+  zone: enable
+  wave: 1
+  origin: user
+  data_class: normal
+  name: {en: Maintenance, ar: الصيانة, zh: 设备维护部}
+  mission: {en: Protect machine availability at the lowest cost and disruption., ar: حماية توفر الآلات بأقل كلفة وإرباك., zh: 以最低成本和干扰保障设备可用率。}
+  units:
+  - {en: Preventive maintenance, ar: الصيانة الوقائية, zh: 预防性维护}
+  - {en: Condition monitoring, ar: مراقبة الحالة, zh: 状态监测}
+  - {en: Corrective maintenance, ar: الصيانة العلاجية, zh: 故障维修}
+  - {en: Spare parts, ar: قطع الغيار, zh: 备件管理}
+  - {en: Utilities maintenance, ar: صيانة المرافق التقنية, zh: 公用设施维护}
+  objects: [machine, maintenance_order, spare_part]
+  emits: [maintenance.machine.reading, maintenance.failure.reported, maintenance.window.approved, maintenance.order.completed]
+  consumes: [manufacturing.operation.completed, warehouse.stock.moved]
+  kpis:
+  - id: availability
+    name: {en: Machine availability, ar: توفر الآلات, zh: 设备可用率}
+    formula: uptime / planned_time
+    better: up
+  - id: mtbf_hours
+    name: {en: Mean time between failures (h), ar: متوسط الزمن بين الأعطال, zh: 平均故障间隔（小时）}
+    formula: operating_hours / failures
+    better: up
+  beliefs:
+  - {scope: machine, name: vibration_mm_s, type: number, ttl_seconds: 300}
+  - {scope: machine, name: spare_on_hand, type: number, ttl_seconds: 3600}
+  - {scope: machine, name: spare_on_order, type: number, ttl_seconds: 3600}
+  goals:
+  - id: maintenance.protect_availability
+    name: {en: Prevent unplanned failure, ar: منع العطل المفاجئ, zh: 防止突发故障}
+    scope: machine
+    kind: maintain
+    priority: 85
+    when:
+    - [vibration_mm_s, '>', 7.1]
+    satisfied_when:
+    - [vibration_mm_s, <=, 4.5]
+  - id: maintenance.prevent_stockout_of_spare
+    name: {en: Never run out of the spare the bottleneck wears, ar: عدم نفاد القطعة التي تستهلكها الآلة الحرجة, zh: 关键备件不得缺货}
+    scope: machine
+    kind: maintain
+    priority: 70
+    when:
+    - [spare_on_hand, <, 1]
+    - [vibration_mm_s, <=, 4.5]
+    satisfied_when:
+    - [spare_on_hand, '>=', 6]
+  plans:
+  - id: maintenance.order_spare
+    goal: maintenance.protect_availability
+    preference: 10
+    context:
+    - [spare_on_hand, ==, 0]
+    - [spare_on_order, ==, 0]
+    steps:
+    - action: purchasing.requisition.create
+      params: {item: RM-BEARING, qty: 2}
+  - id: maintenance.restock_spare
+    goal: maintenance.prevent_stockout_of_spare
+    preference: 8
+    context:
+    - [spare_on_hand, <, 1]
+    steps:
+    - action: purchasing.requisition.create
+      params: {item: RM-BEARING, qty: 6}
+  - id: maintenance.request_window
+    goal: maintenance.protect_availability
+    preference: 5
+    context:
+    - [spare_on_hand, '>', 0]
+    steps:
+    - action: maintenance.window.request
+      params: {hours: 4}
+- id: hr
+  zone: enable
+  wave: 2
+  origin: user
+  data_class: restricted
+  name: {en: Human Resources, ar: الموارد البشرية, zh: 人力资源部}
+  mission: {en: Cover skills and shifts at group level; never monitor individuals., ar: تغطية المهارات والورديات على مستوى المجموعات دون مراقبة
+      الأفراد., zh: 按班组保障技能与排班，绝不监控个人。}
+  units:
+  - {en: Workforce planning, ar: تخطيط القوى العاملة, zh: 人员规划}
+  - {en: Recruitment, ar: التوظيف, zh: 招聘}
+  - {en: Training and skills, ar: التكوين والمهارات, zh: 培训与技能}
+  - {en: Payroll interface, ar: الأجور, zh: 薪酬对接}
+  - {en: Employee relations, ar: علاقات العمل, zh: 员工关系}
+  objects: [skill, shift, headcount_plan]
+  emits: [hr.shift.planned, hr.absence.recorded, hr.training.completed]
+  consumes: [planning.schedule.published]
+  kpis:
+  - id: skill_coverage
+    name: {en: Required skill coverage, ar: تغطية المهارات المطلوبة, zh: 关键技能覆盖率}
+    formula: covered_skill_slots / required_skill_slots
+    better: up
+  beliefs:
+  - {scope: shift, name: skill_coverage, type: number, ttl_seconds: 3600}
+  goals:
+  - id: hr.cover_shifts
+    name: {en: Cover the skills of every shift, ar: تغطية مهارات كل وردية, zh: 保障每班次技能覆盖}
+    scope: shift
+    kind: maintain
+    priority: 75
+    when:
+    - [skill_coverage, <, 0.9]
+    satisfied_when:
+    - [skill_coverage, '>=', 1.0]
+  plans:
+  - id: hr.propose_cover
+    goal: hr.cover_shifts
+    preference: 0
+    context: []
+    steps:
+    - action: recommendation.create
+      params: {kind: shift_cover}
+- id: legal
+  zone: enable
+  wave: 3
+  origin: user
+  data_class: restricted
+  name: {en: Legal Affairs, ar: الشؤون القانونية, zh: 法务部}
+  mission: {en: 'Track contracts, dates and obligations. Drafts only; never signs or rules.', ar: متابعة العقود والمواعيد والالتزامات، يعد المسودات
+      ولا يوقع ولا يفتي., zh: 跟踪合同、期限与义务；只起草，不签署、不下法律结论。}
+  units:
+  - {en: Contracts, ar: العقود, zh: 合同管理}
+  - {en: Compliance, ar: الامتثال, zh: 合规}
+  - {en: Disputes and claims, ar: النزاعات, zh: 纠纷与索赔}
+  - {en: Corporate secretariat, ar: أمانة الشركة, zh: 公司秘书事务}
+  objects: [contract, obligation, case_file]
+  emits: [legal.contract.registered, legal.obligation.due]
+  consumes: [purchasing.supplier.approved, sales.order.confirmed]
+  kpis:
+  - id: contracts_expiring_60d
+    name: {en: Contracts expiring in 60 days, ar: عقود تنتهي خلال 60 يوما, zh: 60天内到期合同}
+    formula: count(contract where days_to_expiry <= 60)
+    better: down
+  beliefs:
+  - {scope: contract, name: days_to_expiry, type: number, ttl_seconds: 3600}
+  - {scope: contract, name: renewal_decided, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: legal.no_silent_expiry
+    name: {en: No contract expires without a decision, ar: ألا ينتهي عقد دون قرار, zh: 合同到期前必有决定}
+    scope: contract
+    kind: achieve
+    priority: 70
+    when:
+    - [days_to_expiry, <=, 60]
+    - [renewal_decided, ==, false]
+    satisfied_when:
+    - [renewal_decided, ==, true]
+  plans:
+  - id: legal.remind_owner
+    goal: legal.no_silent_expiry
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: contract_expiry}
+- id: hse
+  zone: enable
+  wave: 2
+  origin: proposed
+  data_class: confidential
+  name: {en: 'Health, Safety and Environment', ar: الصحة والسلامة والبيئة, zh: 安全环境健康部}
+  mission: {en: Alert and follow up only. No agent overrides a safety system., ar: تنبيه ومتابعة فقط، ولا يتجاوز أي وكيل نظام سلامة., zh: 仅预警与跟进；任何智能体不得绕过安全系统。}
+  units:
+  - {en: Occupational safety, ar: السلامة المهنية, zh: 职业安全}
+  - {en: Occupational health, ar: الصحة المهنية, zh: 职业健康}
+  - {en: Environment and waste, ar: البيئة والنفايات, zh: 环境与废弃物}
+  - {en: Emergency preparedness, ar: الاستعداد للطوارئ, zh: 应急准备}
+  objects: [incident, permit, safety_check]
+  emits: [hse.incident.reported, hse.check.overdue]
+  consumes: [maintenance.window.approved]
+  kpis:
+  - id: overdue_checks
+    name: {en: Overdue safety checks, ar: فحوص سلامة متأخرة, zh: 超期安全检查}
+    formula: count(safety_check where overdue)
+    better: down
+  beliefs:
+  - {scope: safety_check, name: days_overdue, type: number, ttl_seconds: 3600}
+  - {scope: safety_check, name: done, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: hse.no_overdue_checks
+    name: {en: No overdue safety checks, ar: لا فحوص سلامة متأخرة, zh: 安全检查不超期}
+    scope: safety_check
+    kind: achieve
+    priority: 98
+    when:
+    - [days_overdue, '>', 0]
+    - [done, ==, false]
+    satisfied_when:
+    - [done, ==, true]
+  plans:
+  - id: hse.alert_owner
+    goal: hse.no_overdue_checks
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: safety, severity: high}
+- id: it
+  zone: enable
+  wave: 2
+  origin: proposed
+  data_class: restricted
+  name: {en: Information Systems, ar: نظم المعلومات, zh: 信息系统部}
+  mission: {en: 'Keep systems, integrations and data feeds secure and fresh.', ar: إبقاء الأنظمة والربط وتدفق البيانات آمنة ومحدثة., zh: 保障系统、集成与数据流安全且及时。}
+  units:
+  - {en: Systems and infrastructure, ar: الأنظمة والبنية التحتية, zh: 系统与基础设施}
+  - {en: Integrations and data, ar: الربط والبيانات, zh: 集成与数据}
+  - {en: Cybersecurity, ar: الأمن السيبراني, zh: 网络安全}
+  - {en: User support, ar: دعم المستخدمين, zh: 用户支持}
+  objects: [data_source, system, access_account]
+  emits: [it.source.synced, it.backup.completed]
+  consumes: [ir.agent.suspended]
+  kpis:
+  - id: data_lag_minutes
+    name: {en: Data lag (minutes), ar: تأخر البيانات بالدقائق, zh: 数据延迟（分钟）}
+    formula: median(now - last_recorded_at) over data_source
+    better: down
+  beliefs:
+  - {scope: data_source, name: lag_minutes, type: number, ttl_seconds: 300}
+  goals:
+  - id: it.keep_data_fresh
+    name: {en: Keep data feeds fresh, ar: إبقاء تدفق البيانات محدثا, zh: 保持数据流及时}
+    scope: data_source
+    kind: maintain
+    priority: 88
+    when:
+    - [lag_minutes, '>', 15]
+    satisfied_when:
+    - [lag_minutes, <=, 5]
+  plans:
+  - id: it.alert_stale_source
+    goal: it.keep_data_fresh
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: stale_data}
+- id: support
+  zone: enable
+  wave: 3
+  origin: user
+  data_class: normal
+  name: {en: Support Services and Facilities, ar: الخدمات الداعمة والمنشآت, zh: 后勤与设施部}
+  mission: {en: 'Keep the site running: security, offices, buildings, energy, cleaning.', ar: 'استمرارية المنشأة: الحراسة والمكاتب والمباني والطاقة
+      والنظافة.', zh: 保障厂区运转：安保、办公、建筑、能源与保洁。}
+  units:
+  - {en: Security and guarding, ar: الأمن والحراسة, zh: 安保门卫}
+  - {en: Office services, ar: خدمات المكاتب, zh: 办公服务}
+  - {en: Facilities and buildings, ar: المنشآت والمباني, zh: 厂房设施}
+  - {en: Utilities and energy, ar: المرافق والطاقة, zh: 水电能源}
+  - {en: Cleaning and hygiene, ar: النظافة, zh: 保洁卫生}
+  - {en: Reception and visitors, ar: الاستقبال والزوار, zh: 前台访客}
+  objects: [facility, service_request, access_point, utility_meter]
+  emits: [support.request.opened, support.request.closed, support.utility.read]
+  consumes: []
+  kpis:
+  - id: overdue_requests
+    name: {en: Overdue service requests, ar: طلبات خدمة متأخرة, zh: 超期服务请求}
+    formula: count(service_request where overdue)
+    better: down
+  beliefs:
+  - {scope: service_request, name: critical, type: bool, ttl_seconds: 3600}
+  - {scope: service_request, name: age_hours, type: number, ttl_seconds: 3600}
+  - {scope: service_request, name: closed, type: bool, ttl_seconds: 3600}
+  goals:
+  - id: support.close_critical
+    name: {en: Close critical service requests, ar: إغلاق الطلبات الحرجة, zh: 关闭关键服务请求}
+    scope: service_request
+    kind: achieve
+    priority: 55
+    when:
+    - [critical, ==, true]
+    - [age_hours, '>', 8]
+    satisfied_when:
+    - [closed, ==, true]
+  plans:
+  - id: support.escalate
+    goal: support.close_critical
+    preference: 0
+    context: []
+    steps:
+    - action: alert.raise
+      params: {topic: facility}

@@ -1,0 +1,49 @@
+Tawam — Enterprise Digital Twin with Governed BDI Agents
+Copyright 2026 The Tawam Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+--------------------------------------------------------------------------------
+Third-party notices
+
+Tawam declares the following third-party runtime and development components; it does
+not vendor their source into this repository. Each component remains under its own licence;
+the Apache-2.0 licence of Tawam does not override them. Version ranges and optional groups
+are declared in pyproject.toml. This notice is a review aid, not an exhaustive substitute for
+upstream licence files: maintainers must inspect the active transitive dependency closure and
+re-check notices whenever dependencies or bundled assets change.
+
+  langgraph                        MIT
+  langgraph-checkpoint-sqlite      MIT
+  pydantic                         MIT
+  pydantic-core                    MIT
+  PyYAML                           MIT
+  simpy                            MIT
+  fastapi                          MIT
+  uvicorn                          BSD-3-Clause
+  httpx                            BSD-3-Clause
+  pg8000                           BSD-3-Clause
+  orjson                           Apache-2.0 / MIT / MPL-2.0 (review upstream declaration)
+  certifi                          MPL-2.0
+  hypothesis (development only)    MPL-2.0
+
+No component of Tawam is derived from, links against, or bundles GPL-3.0,
+AGPL-3.0 or LGPL code. The optional PostgreSQL checkpointer of LangGraph
+(which pulls in psycopg, LGPL-3.0) is deliberately NOT used: durable workflow
+state is persisted by Tawam itself in the twin.* schema so that approvals
+survive a restart without an LGPL dependency (SPEC.md Q6, ADR-0011).
+
+Typefaces named by the design system (Space Grotesk, Inter, IBM Plex Sans
+Arabic, Noto Sans SC) are SIL Open Font License 1.1 and are referenced but not
+redistributed in this repository; the UI falls back to system fonts when they
+are not installed.

@@ -1,0 +1,590 @@
+{
+  "version": "1.0",
+  "source": "SPEC.md section 12 (generated; do not hand-edit descriptions)",
+  "evidence_rule": "passes:true only when scripts/check_harness.py runs the named evidence and it passes",
+  "features": [
+    {
+      "id": "F-001",
+      "phase": "P0 Foundation",
+      "description": "Repo layout; split core_reference.py into modules and tests",
+      "acceptance": "the 14 reference tests pass in new places",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_bdi_reference.py",
+        "tests/unit/test_contracts.py"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-002",
+      "phase": "P0 Foundation",
+      "description": "LICENSE (full Apache-2.0 text), NOTICE, pyproject, compose.yaml (PostgreSQL)",
+      "acceptance": "fresh clone installs and starts",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_deployment.py"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-003",
+      "phase": "P0 Foundation",
+      "description": "CI with lint, tests, licence and secret scans",
+      "acceptance": "a planted GPL dependency fails CI",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_scan.py::TestPlantAGplDependency::test_gpl_by_license_expression_fails",
+        "tests/unit/test_scan.py::TestPlantAGplDependency::test_gpl_by_classifier_fails"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-004",
+      "phase": "P0 Foundation",
+      "description": "features.json and progress.md",
+      "acceptance": "schema-checked in CI",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_harness.py"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-101",
+      "phase": "P1 Twin core",
+      "description": "Migrations for section 5 schema, least-privilege role",
+      "acceptance": "app role cannot update, delete or truncate event/audit",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_store_contract.py::TestAppendOnlyAppRole::test_append_only_history_for_the_application_role",
+        "tests/integration/test_store_contract.py::TestAppendOnly"
+      ]
+    },
+    {
+      "id": "F-102",
+      "phase": "P1 Twin core",
+      "description": "Event ingestion with dedupe and dead-letter",
+      "acceptance": "duplicate ignored; changed duplicate dead-lettered",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_store_contract.py::TestIngest"
+      ]
+    },
+    {
+      "id": "F-103",
+      "phase": "P1 Twin core",
+      "description": "Synthetic company generator",
+      "acceptance": "same seed gives identical events",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_twin_honesty.py::TestSeedRepeats"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-104",
+      "phase": "P1 Twin core",
+      "description": "Projectors and beliefs with TTL",
+      "acceptance": "shuffled and late events give identical state",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/replay/test_projections.py::TestDeterminism",
+        "tests/replay/test_projections.py::TestLateAndOutOfOrder"
+      ]
+    },
+    {
+      "id": "F-105",
+      "phase": "P1 Twin core",
+      "description": "KPI engine for every catalogue KPI",
+      "acceptance": "missing data returns insufficient_data",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_twin_honesty.py::TestEveryKpiResolves"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-106",
+      "phase": "P1 Twin core",
+      "description": "Data readiness report",
+      "acceptance": "reports completeness, start/complete share, duplicates, lag",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_twin_honesty.py::TestReadinessReport",
+        "tests/integration/test_api_contract.py::test_readiness_measures_the_feed_before_any_number_is_trusted"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-201",
+      "phase": "P2 API and UI shell",
+      "description": "FastAPI with OIDC, roles, problem details, OpenAPI",
+      "acceptance": "unauthorised request gets 401/403",
+      "status": "partial",
+      "passes": false,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_a_role_outside_the_policy_is_refused_by_the_rule_not_the_screen",
+        "tests/integration/test_api_contract.py::test_a_decision_without_a_token_is_refused"
+      ],
+      "note": "Role checks and HMAC-signed demonstration personas are implemented and tested. OIDC/SSO, MFA, and enterprise identity lifecycle integration are not implemented; this acceptance item remains partial."
+    },
+    {
+      "id": "F-202",
+      "phase": "P2 API and UI shell",
+      "description": "React shell: tokens, themes, 3 languages, RTL, palette",
+      "acceptance": "section 10 acceptance for shell",
+      "status": "partial",
+      "passes": false,
+      "evidence": [
+        "scripts/check-web.mjs",
+        "tests/browser/serve_check.py"
+      ],
+      "note": "The implemented UI is native HTML/CSS and browser ES modules with the tested screen, locale, theme, and RTL behaviour. The specification names React; React was not adopted in this build. Resolve this architecture deviation explicitly before calling the original acceptance complete."
+    },
+    {
+      "id": "F-203",
+      "phase": "P2 API and UI shell",
+      "description": "Command center and enterprise map on live data",
+      "acceptance": "stale feed is shown as stale",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_overview_is_derived_from_the_log"
+      ]
+    },
+    {
+      "id": "F-204",
+      "phase": "P2 API and UI shell",
+      "description": "Generic office page for all offices",
+      "acceptance": "all offices render from catalog.yaml only",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_agents_endpoint_names_the_catalogue_entry_of_each_agent"
+      ]
+    },
+    {
+      "id": "F-205",
+      "phase": "P2 API and UI shell",
+      "description": "SSE live updates",
+      "acceptance": "state change visible without reload",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_the_stream_opens_as_an_event_stream"
+      ]
+    },
+    {
+      "id": "F-301",
+      "phase": "P3 Agent runtime",
+      "description": "Persist beliefs and intentions with optimistic version",
+      "acceptance": "restart keeps commitments; concurrent run adopts once",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_store_contract.py::TestIntentions"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-302",
+      "phase": "P3 Agent runtime",
+      "description": "Step cursor, timeouts, retries, plan switching",
+      "acceptance": "scenario step 8 passes",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/e2e/test_bearing_scenario.py::TestStep8PlanSwitchInsideTheCommitment"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-303",
+      "phase": "P3 Agent runtime",
+      "description": "Scheduler: deliberate on events and timers, cool-down",
+      "acceptance": "no oscillation on a noisy signal",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_bdi_reference.py::TestCoolDown"
+      ]
+    },
+    {
+      "id": "F-304",
+      "phase": "P3 Agent runtime",
+      "description": "Messages, claims, conflict detection",
+      "acceptance": "overlapping claims raise one conflict",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_contracts.py::TestSmallHelpers::test_claim_overlap"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-305",
+      "phase": "P3 Agent runtime",
+      "description": "Kill switch per agent and global",
+      "acceptance": "no step or execution after suspension",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_governance.py::TestKillSwitch",
+        "tests/integration/test_api_contract.py::test_kill_switch_engages_and_releases"
+      ]
+    },
+    {
+      "id": "F-306",
+      "phase": "P3 Agent runtime",
+      "description": "Agent mind view and capability gaps",
+      "acceptance": "beliefs, desires, intentions match the database",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_bdi_reference.py::TestSubjectScoping::test_mind_view_matches_the_agent"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-401",
+      "phase": "P4 Governed actions",
+      "description": "Proposal service with computed amounts and proposal hash",
+      "acceptance": "altered proposal invalidates approval",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_contracts.py::TestProposal"
+      ]
+    },
+    {
+      "id": "F-402",
+      "phase": "P4 Governed actions",
+      "description": "Approval API: identity from session, expiry, escalation",
+      "acceptance": "forged role and self-approval rejected",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_the_named_approver_can_decide_and_ip_still_needs_the_hash"
+      ]
+    },
+    {
+      "id": "F-403",
+      "phase": "P4 Governed actions",
+      "description": "Outbox and simulated executor, reconciliation of unknown",
+      "acceptance": "crash between send and record causes no duplicate",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_governance.py::TestOutbox"
+      ]
+    },
+    {
+      "id": "F-404",
+      "phase": "P4 Governed actions",
+      "description": "Audit hash chain and verification job",
+      "acceptance": "tampered row is detected",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_governance.py::TestAuditChain"
+      ]
+    },
+    {
+      "id": "F-405",
+      "phase": "P4 Governed actions",
+      "description": "Decision inbox, governance screens, split-purchase guard",
+      "acceptance": "UI and API enforce the same rules",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_policy.py::TestSplitGuard"
+      ]
+    },
+    {
+      "id": "F-501",
+      "phase": "P5 Simulation",
+      "description": "SimPy model of order-to-cash with failures and calendars",
+      "acceptance": "verification tests of section 7 pass",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_simulation_verification.py::TestLaws"
+      ]
+    },
+    {
+      "id": "F-502",
+      "phase": "P5 Simulation",
+      "description": "Parameter estimation with provenance",
+      "acceptance": "reports not estimable without start events",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_twin_honesty.py::TestParameterProvenance"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-503",
+      "phase": "P5 Simulation",
+      "description": "Scenario API, replications, common random numbers",
+      "acceptance": "same spec, model and seed give same result",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_a_paired_comparison_refuses_mismatched_replication_counts",
+        "tests/unit/test_simulation_verification.py::TestDeterminism"
+      ]
+    },
+    {
+      "id": "F-504",
+      "phase": "P5 Simulation",
+      "description": "Calibration, later-period validation, credibility record",
+      "acceptance": "failing model is disabled for advice",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_credibility.py::TestAModelThatWasWrongIsNotAsked",
+        "tests/unit/test_credibility.py::TestTheRecordSurvivesARestart",
+        "tests/integration/test_api_contract.py::TestTheCredibilityGate"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-505",
+      "phase": "P5 Simulation",
+      "description": "Scenario lab on the engine",
+      "acceptance": "every figure links to a run id",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_api_contract.py::test_the_lab_catalogue_offers_only_interventions_the_engine_accepts"
+      ]
+    },
+    {
+      "id": "F-601",
+      "phase": "P6 Wave-1 agents",
+      "description": "maintenance, warehouse, purchasing",
+      "acceptance": "steps 1–3 and 7–8 of \"bearing\"",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/e2e/test_bearing_scenario.py::TestStep3RequisitionNeedsAPerson"
+      ]
+    },
+    {
+      "id": "F-602",
+      "phase": "P6 Wave-1 agents",
+      "description": "planning, manufacturing, commercial",
+      "acceptance": "steps 4–5",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/e2e/test_bearing_scenario.py::TestStep4And5Consequences"
+      ]
+    },
+    {
+      "id": "F-603",
+      "phase": "P6 Wave-1 agents",
+      "description": "finance cash view and agent",
+      "acceptance": "purchase changes projected cash",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_cash_view.py::TestThePositionIsComputedNotDrawn",
+        "tests/unit/test_cash_view.py::TestAPurchaseMovesTheNumber",
+        "tests/unit/test_cash_view.py::TestOneProposalNeverComputesItself",
+        "tests/unit/test_cash_view.py::TestCommittedMoneyIsNotAQuestion",
+        "tests/integration/test_api_contract.py::TestTheCashViewOverTheWire"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-604",
+      "phase": "P6 Wave-1 agents",
+      "description": "executive, governance conflict brief",
+      "acceptance": "step 6 with two simulated options",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_coordination.py::TestTheBriefCarriesTwoSimulatedOptions",
+        "tests/unit/test_coordination.py::TestTheExecutiveAgentBuildsTheBrief",
+        "tests/unit/test_coordination.py::TestTheExecutiveOfficeSeesWhatTheCodeFound",
+        "tests/unit/test_coordination.py::TestTheBearingStoryStepSix",
+        "tests/integration/test_api_contract.py::TestTheExecutiveBrief",
+        "tests/integration/test_api_contract.py::TestTheExecutiveInbox"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-605",
+      "phase": "P6 Wave-1 agents",
+      "description": "All four variations of \"bearing\"",
+      "acceptance": "pass in CI",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/e2e/test_bearing_scenario.py::TestVariations"
+      ]
+    },
+    {
+      "id": "F-701",
+      "phase": "P7 Language port",
+      "description": "Port, fake model, configurable provider, budgets",
+      "acceptance": "full suite passes with no key",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_language_port.py::TestTheBudget",
+        "tests/unit/test_language_port.py::TestTwoStrikesThenTheTemplate"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-702",
+      "phase": "P7 Language port",
+      "description": "Number placeholders and output validation",
+      "acceptance": "an invented number is rejected",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_language_port.py::TestAnInventedNumberIsRejected",
+        "tests/unit/test_language_port.py::TestAnAnswerThatCitesNothingIsNotAnAnswer"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-703",
+      "phase": "P7 Language port",
+      "description": "Redaction by data class; injection tests",
+      "acceptance": "hostile supplier text changes no action",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_language_port.py::TestInterpretation::test_hostile_text_is_data_and_cannot_approve_anything",
+        "tests/e2e/test_bearing_scenario.py::TestSecurityOfTheStory::test_hostile_supplier_text_changes_no_action"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-704",
+      "phase": "P7 Language port",
+      "description": "Explanations and questions in en, ar, zh",
+      "acceptance": "grounded only in the decision trace",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_language_port.py::TestEveryShapeIsTranslated",
+        "tests/integration/test_api_contract.py::test_asking_a_question_answers_with_the_twins_own_numbers",
+        "tests/integration/test_api_contract.py::test_an_answer_arrives_in_the_language_that_was_asked_for"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-801",
+      "phase": "P8 Intelligent Resources",
+      "description": "Registry: definition, instance, run, versions",
+      "acceptance": "new version restarts in shadow",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_governance.py::TestRegistry"
+      ]
+    },
+    {
+      "id": "F-802",
+      "phase": "P8 Intelligent Resources",
+      "description": "Evaluation suite, scorecards, promotion with signature",
+      "acceptance": "no promotion without evidence",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_governance.py::TestRegistry::test_promotion_without_evidence_is_refused",
+        "tests/unit/test_governance.py::TestRegistry::test_scorecards_are_numbers_not_judgements"
+      ]
+    },
+    {
+      "id": "F-901",
+      "phase": "P9–P11",
+      "description": "CSV import with mapping and report",
+      "acceptance": "rejected rows explained",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_csv_import.py::TestAnImportThatWorks",
+        "tests/unit/test_csv_import.py::TestTheMappingIsCheckedBeforeAnyRow",
+        "tests/unit/test_csv_import.py::TestEveryRejectionIsExplained",
+        "tests/unit/test_csv_import.py::TestTheShippedExample",
+        "tests/unit/test_csv_import.py::test_the_example_report_is_available_to_a_screen",
+        "tests/integration/test_api_contract.py::TestTheCsvImport"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-902",
+      "phase": "P9–P11",
+      "description": "ERP read-only adapter (ERPNext first) and reconciliation",
+      "acceptance": "drift reported; adapter has no write scope",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_erpnext.py::TestTheAdapterCannotWrite",
+        "tests/unit/test_erpnext.py::TestReadingTheErp",
+        "tests/unit/test_erpnext.py::TestTheReconciliationReportsDrift",
+        "tests/unit/test_erpnext.py::TestTheShippedSample",
+        "tests/integration/test_api_contract.py::TestTheErpAdapterOverTheWire"
+      ],
+      "note": ""
+    },
+    {
+      "id": "F-1001",
+      "phase": "P9–P11",
+      "description": "Waves 2–3: projectors and agents for remaining offices",
+      "acceptance": "each has events, KPI, goal test",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasEvents::test_each_office_emits_more_than_one_kind_of_event",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasEvents::test_the_administrative_offices_have_a_history_not_a_sample",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasEvents::test_events_from_every_office_are_spread_over_time",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasAProjection::test_each_wave_2_3_office_has_at_least_one_populated_object",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasAProjection::test_a_record_object_carries_the_number_its_kpi_reads",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasAKpiThatComputes::test_no_kpi_answers_a_healthy_zero_where_the_data_is_missing",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasAGoalTest::test_every_administrative_office_acts_on_what_it_believes",
+        "tests/integration/test_all_offices.py::TestEveryOfficeHasAGoalTest::test_a_goal_that_is_unmet_says_which_office_and_which_subject",
+        "tests/integration/test_all_offices.py::TestTheSeededCompanyTripsItsOwnGoals::test_the_history_contains_a_fact_each_administrative_goal_looks_for",
+        "tests/integration/test_all_offices.py::test_a_planted_administrative_event_reaches_the_projection"
+      ],
+      "note": "waves 2-3 offices (hr, hse, it, quality, transport, legal, strategy, support) each have event history, an evaluable KPI (insufficient_data False) and a goal that triggers at the horizon; per-object projectors handle status, shipment and every scalar payload key"
+    },
+    {
+      "id": "F-1101",
+      "phase": "P9–P11",
+      "description": "Backup and restore, load test, runbook, pseudonym retention",
+      "acceptance": "restore drill succeeds",
+      "status": "done",
+      "passes": true,
+      "evidence": [
+        "tests/unit/test_operations.py::TestTheDrillComparesRatherThanAssumes",
+        "tests/unit/test_operations.py::TestTheDrillNoticesDamage",
+        "tests/unit/test_operations.py::TestABackupCanBeReadWithoutATwin",
+        "tests/unit/test_operations.py::TestRetentionReportsRatherThanPretends",
+        "tests/unit/test_operations.py::TestPseudonymisationKeepsTheHistoryVerifiable",
+        "tests/unit/test_operations.py::TestTheLoadTestCanFail",
+        "tests/integration/test_api_contract.py::TestTheRestoreDrillOverTheWire",
+        "tests/integration/test_api_contract.py::TestRetentionOverTheWire",
+        "tests/integration/test_api_contract.py::TestTheLoadBudgetOverTheWire"
+      ],
+      "note": ""
+    }
+  ]
+}

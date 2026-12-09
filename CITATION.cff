@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Tawam in research, teaching, or evaluation, cite the version you used."
+title: "Tawam: Governed Enterprise Digital Twin Reference Application"
+type: software
+version: 0.1.0a0
+date-released: 2026-12-07
+license: Apache-2.0
+authors:
+  - name: "Tawam contributors"
+abstract: >-
+  A synthetic-data digital twin reference application combining an event-sourced manufacturer
+  model, governed BDI agents, SimPy simulation, human approvals, and audit controls.
+keywords:
+  - digital twin
+  - manufacturing
+  - BDI agents
+  - discrete-event simulation
+  - event sourcing

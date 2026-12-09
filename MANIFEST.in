@@ -1,0 +1,11 @@
+include README.md LICENSE NOTICE SPEC.md CITATION.cff CHANGELOG.md
+include AGENTS.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md
+include pyproject.toml MANIFEST.in Dockerfile compose.yaml catalog.yaml .env.example
+recursive-include src/tawam *.py *.yaml *.typed
+recursive-include web *.html *.js *.css
+recursive-include migrations *.sql *.sh
+recursive-include docs *.md *.csv *.json *.html *.png
+recursive-include tests *.py
+recursive-include scripts *.py *.mjs
+recursive-include harness *.json *.md
+recursive-include .github *.yml *.md

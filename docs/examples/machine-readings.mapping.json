@@ -1,0 +1,10 @@
+{
+  "event_id": "reading_id",
+  "type": "kind",
+  "occurred_at": "taken_at",
+  "recorded_at": "received_at",
+  "object_type": "asset_type",
+  "object_id": "asset_id",
+  "actor_ref": "operator",
+  "vibration_mm_s": "vibration"
+}
